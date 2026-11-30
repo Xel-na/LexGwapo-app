@@ -12,8 +12,8 @@
         <span class="navbar-brand">Library Log</span>
         <div class="navbar-nav">
             <a class="nav-link" href="{{ route('books.index') }}">Books</a>
-            <a class="nav-link" href="#">Borrow a Book</a>
-            <a class="nav-link" href="#">Borrowing Log</a>
+            <a class="nav-link" href="{{ route('borrowings.create') }}">Borrow a Book</a>
+            <a class="nav-link" href="{{ route('borrowings.index') }}">Borrowing Log</a>
         </div>
     </nav>
 
