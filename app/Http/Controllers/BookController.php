@@ -41,32 +41,45 @@ class BookController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(string $id)
+    public function show(Book $book)
     {
-        //
+        $book->load('borrowings');   // get this book's borrowing history
+
+        return view('books.show', compact('book'));
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(string $id)
+    public function edit(Book $book)
     {
-        //
+        return view('books.edit', compact('book'));
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, string $id)
+    public function update(Request $request, Book $book)
     {
-        //
+        $data = $request->validate([
+            'title'            => 'required|string|max:255',
+            'author'           => 'required|string|max:255',
+            'isbn'             => 'required|string|max:50|unique:books,isbn,' . $book->id,
+            'category'         => 'nullable|string|max:100',
+            'copies_available' => 'required|integer|min:0',
+        ]);
+
+        $book->update($data);
+
+        return redirect()->route('books.index')
+            ->with('success', 'Book updated successfully!');
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id)
+    public function destroy(Book $book)
     {
-        //
+        // Business Rule #4: cannot delete if it has unreturned borrowings
+        if ($book->borrowings()->whereNull('returned_at')->exists()) {
+            return redirect()->route('books.index')
+                ->with('error', 'Cannot delete this book: it still has unreturned borrowings.');
+        }
+
+        $book->delete();
+
+        return redirect()->route('books.index')
+            ->with('success', 'Book deleted successfully!');
     }
 }
