@@ -11,7 +11,6 @@ class BorrowingController extends Controller
 {
     public function index()
     {
-        // Simple version for today. We upgrade this on Day 5.
         $borrowings = Borrowing::with('book')->latest()->get();
 
         return view('borrowings.index', compact('borrowings'));
@@ -65,6 +64,25 @@ class BorrowingController extends Controller
 
     public function returnBook(Borrowing $borrowing)
     {
-        // Soon to be build
+        $result = DB::transaction(function () use ($borrowing) {
+            // Lock this row and re-read it, so a double-click can't return it twice
+            $borrowing = Borrowing::lockForUpdate()->findOrFail($borrowing->id);
+
+            // Rule #5: already returned
+            if ($borrowing->returned_at) {
+                return false;
+            }
+
+            $borrowing->update(['returned_at' => today()]);
+            $borrowing->book->increment('copies_available');
+
+            return true;
+        });
+
+        if (! $result) {
+            return back()->with('error', 'This book has already been returned.');
+        }
+
+        return back()->with('success', 'Book returned successfully!');
     }
 }

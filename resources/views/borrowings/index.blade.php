@@ -11,9 +11,11 @@
             <tr>
                 <th>Book</th>
                 <th>Borrower</th>
+                <th>ID Number</th>
                 <th>Borrowed</th>
                 <th>Due</th>
-                <th>Returned</th>
+                <th>Status</th>
+                <th>Action</th>
             </tr>
         </thead>
         <tbody>
@@ -21,13 +23,32 @@
                 <tr>
                     <td>{{ $borrowing->book->title }}</td>
                     <td>{{ $borrowing->borrower_name }}</td>
+                    <td>{{ $borrowing->borrower_id_number }}</td>
                     <td>{{ $borrowing->borrowed_at->format('M d, Y') }}</td>
                     <td>{{ $borrowing->due_date->format('M d, Y') }}</td>
-                    <td>{{ $borrowing->returned_at ? $borrowing->returned_at->format('M d, Y') : '—' }}</td>
+                    <td>
+                        @if ($borrowing->status === 'Returned')
+                            <span class="badge bg-success">Returned</span>
+                        @elseif ($borrowing->status === 'Overdue')
+                            <span class="badge bg-danger">Overdue</span>
+                        @else
+                            <span class="badge bg-primary">Borrowed</span>
+                        @endif
+                    </td>
+                    <td>
+                        @unless ($borrowing->returned_at)
+                            <form action="{{ route('borrowings.return', $borrowing) }}" method="POST"
+                                  onsubmit="return confirm('Mark this book as returned?');">
+                                @csrf
+                                @method('PATCH')
+                                <button type="submit" class="btn btn-sm btn-success">Return</button>
+                            </form>
+                        @endunless
+                    </td>
                 </tr>
             @empty
                 <tr>
-                    <td colspan="5" class="text-center">No borrowings yet.</td>
+                    <td colspan="7" class="text-center">No borrowings found.</td>
                 </tr>
             @endforelse
         </tbody>
