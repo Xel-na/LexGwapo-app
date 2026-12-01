@@ -28,6 +28,7 @@ class Borrowing extends Model
     public function getStatusAttribute()
     {
         if ($this->returned_at) return 'Returned';
-        return $this->due_date->isPast() ? 'Overdue' : 'Borrowed';
+
+        return $this->due_date->lt(today()) ? 'Overdue' : 'Borrowed';
     }
 }

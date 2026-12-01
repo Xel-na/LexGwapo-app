@@ -6,7 +6,19 @@
         <a href="{{ route('borrowings.create') }}" class="btn btn-primary">+ Borrow a Book</a>
     </div>
 
-    <table class="table table-bordered table-striped bg-white">
+    {{-- Status filter --}}
+    <div class="btn-group mb-3" role="group">
+        <a href="{{ route('borrowings.index') }}"
+           class="btn btn-outline-secondary {{ $status === 'all' ? 'active' : '' }}">All</a>
+        <a href="{{ route('borrowings.index', ['status' => 'borrowed']) }}"
+           class="btn btn-outline-primary {{ $status === 'borrowed' ? 'active' : '' }}">Borrowed</a>
+        <a href="{{ route('borrowings.index', ['status' => 'overdue']) }}"
+           class="btn btn-outline-danger {{ $status === 'overdue' ? 'active' : '' }}">Overdue</a>
+        <a href="{{ route('borrowings.index', ['status' => 'returned']) }}"
+           class="btn btn-outline-success {{ $status === 'returned' ? 'active' : '' }}">Returned</a>
+    </div>
+
+    <table class="table table-bordered bg-white align-middle">
         <thead class="table-dark">
             <tr>
                 <th>Book</th>
@@ -20,12 +32,14 @@
         </thead>
         <tbody>
             @forelse ($borrowings as $borrowing)
-                <tr>
+                <tr class="{{ $borrowing->status === 'Overdue' ? 'table-danger' : '' }}">
                     <td>{{ $borrowing->book->title }}</td>
                     <td>{{ $borrowing->borrower_name }}</td>
                     <td>{{ $borrowing->borrower_id_number }}</td>
                     <td>{{ $borrowing->borrowed_at->format('M d, Y') }}</td>
-                    <td>{{ $borrowing->due_date->format('M d, Y') }}</td>
+                    <td class="{{ $borrowing->status === 'Overdue' ? 'fw-bold text-danger' : '' }}">
+                        {{ $borrowing->due_date->format('M d, Y') }}
+                    </td>
                     <td>
                         @if ($borrowing->status === 'Returned')
                             <span class="badge bg-success">Returned</span>
@@ -48,7 +62,9 @@
                 </tr>
             @empty
                 <tr>
-                    <td colspan="7" class="text-center">No borrowings found.</td>
+                    <td colspan="7" class="text-center text-muted py-4">
+                        No {{ $status === 'all' ? '' : $status }} borrowings found.
+                    </td>
                 </tr>
             @endforelse
         </tbody>

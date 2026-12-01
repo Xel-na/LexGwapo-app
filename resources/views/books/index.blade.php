@@ -22,7 +22,13 @@
                 <td>{{ $book->title }}</td>
                 <td>{{ $book->author }}</td>
                 <td>{{ $book->category }}</td>
-                <td>{{ $book->copies_available }}</td>
+                <td>
+                    @if ($book->copies_available > 0)
+                        {{ $book->copies_available }}
+                    @else
+                        <span class="badge bg-secondary">Out of stock</span>
+                    @endif
+                </td>
                 <td>
                     <a href="{{ route('books.show', $book) }}" class="btn btn-sm btn-info">View</a>
                     <a href="{{ route('books.edit', $book) }}" class="btn btn-sm btn-warning">Edit</a>

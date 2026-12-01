@@ -9,11 +9,24 @@ use Illuminate\Support\Facades\DB;
 
 class BorrowingController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $borrowings = Borrowing::with('book')->latest()->get();
+        $status = $request->query('status', 'all');
 
-        return view('borrowings.index', compact('borrowings'));
+        $query = Borrowing::with('book');
+
+        match ($status) {
+            'borrowed' => $query->whereNull('returned_at')
+                                ->where('due_date', '>=', today()),
+            'overdue'  => $query->whereNull('returned_at')
+                                ->where('due_date', '<', today()),
+            'returned' => $query->whereNotNull('returned_at'),
+            default    => null,   // "all" or anything unexpected: no filter
+        };
+
+        $borrowings = $query->latest()->get();
+
+        return view('borrowings.index', compact('borrowings', 'status'));
     }
 
     public function create()
