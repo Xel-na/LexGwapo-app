@@ -1,58 +1,101 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Library Book Borrowing Log
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+A Laravel web application that helps a school librarian manage books and record
+borrowing and returning transactions. It tracks how many copies of each book are
+available, who borrowed a book, when it is due, and whether it has been returned or is overdue.
 
-## About Laravel
+## Group Members
+- Lex Jush F. Bonotan
+- Althea Tajora
+- Dhea Ferrer Toriser
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Features
+- Books: view, add, edit, delete, and see a book's borrowing history
+- Borrow a book (copies decrease by 1)
+- Return a book (copies increase by 1)
+- Borrowing log with status labels: Borrowed, Overdue (highlighted in red), Returned
+- Filter the log by status: All / Borrowed / Overdue / Returned
+- Validation messages and success/error flash messages
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Business Rules
+1. A book cannot be borrowed if no copies are available.
+2. The due date must be after today.
+3. ISBN must be unique.
+4. A book cannot be deleted if it still has unreturned borrowings.
+5. A borrowing that has already been returned cannot be returned again.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Tech Stack
+- Laravel Framework 13.43.0
+- PHP 8.5.9
+- PostgreSQL
+- Bootstrap 5 (CDN)
 
-## Learning Laravel
+## Requirements
+- PHP 8.2+ with the `pdo_pgsql` and `pgsql` extensions enabled
+- Composer
+- PostgreSQL
+- Git
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## Setup Instructions
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+1. **Clone the repository**
+   ```bash
+   git clone https://github.com/Xel-na/LexGwapo-app.git
+   cd LexGwapo-app
+   ```
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+2. **Install dependencies**
+   ```bash
+   composer install
+   ```
 
-## Agentic Development
+3. **Create the environment file**
+   ```bash
+   copy .env.example .env
+   php artisan key:generate
+   ```
+   (On macOS/Linux use `cp .env.example .env`.)
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+4. **Create an empty PostgreSQL database** named `library_log`
+   (using pgAdmin or `psql`).
 
-```bash
-composer require laravel/boost --dev
+5. **Configure the database in `.env`**
+   ```
+   DB_CONNECTION=pgsql
+   DB_HOST=127.0.0.1
+   DB_PORT=5432
+   DB_DATABASE=library_log
+   DB_USERNAME=postgres
+   DB_PASSWORD=your_password
+   ```
 
-php artisan boost:install
-```
+6. **Run the migrations and seed sample data**
+   ```bash
+   php artisan migrate --seed
+   ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+7. **Start the server**
+   ```bash
+   php artisan serve
+   ```
+   Open http://127.0.0.1:8000
 
-## Contributing
+## Screenshots
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+### Books List
+![Books list](Docs/Screenshots/books-index.png)
 
-## Code of Conduct
+### Add Book
+![Add book](Docs/Screenshots/book-create.png)
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+### Book Details and Borrowing History
+![Book details](Docs/Screenshots/book-show.png)
 
-## Security Vulnerabilities
+### Borrow a Book
+![Borrow form](Docs/Screenshots/borrow-form.png)
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+### Borrowing Log
+![Borrowing log](Docs/Screenshots/borrowing-log.png)
 
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+### Filtered by Overdue
+![Overdue filter](Docs/Screenshots/borrowing-filter.png)
